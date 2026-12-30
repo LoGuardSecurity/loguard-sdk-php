@@ -12,6 +12,7 @@ use LoGuard\Sdk\Http\CapturePolicy;
 use LoGuard\Sdk\Http\FieldPolicy;
 use LoGuard\Sdk\Http\HttpEventFactory;
 use LoGuard\Sdk\Http\RequestContext;
+use LoGuard\Sdk\Http\SessionContext;
 use LoGuard\Sdk\Laravel\Jobs\SendLoGuardEvents;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -51,7 +52,8 @@ final class LoGuardMiddleware
                 $request->headers->all(),
                 $queryParams,
                 $request->getContent() ?: null,
-                $request->headers->get('Content-Type')
+                $request->headers->get('Content-Type'),
+                $this->resolveSessionId($request)
             );
             $policy = new CapturePolicy(
                 (array) ($settings['track_statuses'] ?? [400, 401, 403, 404, 429, 500, 502, 503]),
@@ -64,7 +66,7 @@ final class LoGuardMiddleware
                 (int) ($settings['max_body_json_depth'] ?? FieldPolicy::DEFAULT_MAX_JSON_DEPTH),
                 (bool) ($settings['security_capture'] ?? true)
             );
-            $event = $this->events->create($context, $policy);
+            $event = $this->events->create($context, $policy, SessionContext::key($this->client->config()->apiKey));
             if ($event === null) {
                 return;
             }
@@ -89,6 +91,20 @@ final class LoGuardMiddleware
         } catch (Throwable $e) {
             report($e);
         }
+    }
+
+    /** Laravel re-encrypts its session cookie on every response: use the server-side session id instead. */
+    private function resolveSessionId(Request $request): ?string
+    {
+        try {
+            if ($request->hasSession()) {
+                $id = $request->session()->getId();
+                return $id !== '' ? $id : null;
+            }
+        } catch (Throwable) {
+        }
+
+        return null;
     }
 
     private function resolveUserId(Request $request): ?string

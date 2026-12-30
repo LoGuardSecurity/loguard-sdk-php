@@ -21,7 +21,8 @@ final class RequestContext
         public readonly array $headers = [],
         public readonly array $query = [],
         public readonly ?string $rawBody = null,
-        public readonly ?string $contentType = null
+        public readonly ?string $contentType = null,
+        public readonly ?string $sessionId = null
     ) {
     }
 }

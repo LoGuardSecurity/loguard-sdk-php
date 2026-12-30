@@ -8,6 +8,7 @@ use LoGuard\Sdk\Client;
 use LoGuard\Sdk\Http\CapturePolicy;
 use LoGuard\Sdk\Http\HttpEventFactory;
 use LoGuard\Sdk\Http\RequestContext;
+use LoGuard\Sdk\Http\SessionContext;
 
 final class LoGuardHook
 {
@@ -38,8 +39,9 @@ final class LoGuardHook
                 $headers,
                 (array) $ci->input->get(),
                 (string) $ci->input->raw_input_stream,
-                $ci->input->get_request_header('Content-Type') ?: null
-            ), $this->policy);
+                $ci->input->get_request_header('Content-Type') ?: null,
+                SessionContext::nativeSessionId($_COOKIE)
+            ), $this->policy, SessionContext::key($this->client->config()->apiKey));
 
             if ($event !== null) {
                 $this->client->eventAsync(

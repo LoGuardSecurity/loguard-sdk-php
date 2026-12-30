@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 - 2026-12-30
+
+- HTTP integrations attach `meta.ctx`: keyed hashes of the session id and the user id (never the raw values), identical across all LoGuard SDKs.
+- Includes the PHP runtime security advisory diagnostics and the standalone FPM bootstrap.
+- `SDK_VERSION` now always equals the release tag; the release workflow refuses a mismatch.
+
 ## 1.0.3 - 2026-09-24
 
 - Added an official standalone ZIP distribution for environments where Composer packages cannot be installed.

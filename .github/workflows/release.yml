@@ -46,6 +46,7 @@ jobs:
             echo "Unsupported release tag: $tag" >&2
             exit 1
           fi
+          grep -qF "SDK_VERSION = '$version'" src/Signing.php || { echo "SDK_VERSION in src/Signing.php is not $version" >&2; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Verify package

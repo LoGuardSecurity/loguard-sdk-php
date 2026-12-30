@@ -6,8 +6,12 @@ namespace LoGuard\Sdk\Http;
 
 final class HttpEventFactory
 {
-    /** @return array<string, mixed>|null */
-    public function create(RequestContext $context, CapturePolicy $policy): ?array
+    /**
+     * @param string|null $contextKey SessionContext::key(apiKey); when given, meta['ctx'] carries the hashed
+     *                                session / account (never the raw values)
+     * @return array<string, mixed>|null
+     */
+    public function create(RequestContext $context, CapturePolicy $policy, ?string $contextKey = null): ?array
     {
         if (!$policy->tracks($context->statusCode)) {
             return null;
@@ -67,6 +71,10 @@ final class HttpEventFactory
 
                 $meta = [...$meta, ...$body->toMeta()];
             }
+        }
+
+        if ($contextKey !== null) {
+            $meta = [...$meta, ...SessionContext::meta($context->sessionId, $context->userId, $contextKey)];
         }
 
         return [

@@ -156,3 +156,7 @@ composer phpstan
 
 See [docs/SECURITY.md](docs/SECURITY.md) for the threat model and
 [docs/OPERATIONS.md](docs/OPERATIONS.md) for rollout and worker guidance.
+
+## Session context (entity analytics)
+
+The HTTP integration attaches `meta.ctx = "s=<hash>; a=<hash>"`: keyed HMAC-SHA256 hashes of the server-side session id and the user id (key derived from your API key, or `LOGUARD_CONTEXT_KEY`). Raw session ids and user ids are never sent in `ctx`. This lets LoGuard detect session hijacking (one session from many networks), account switching inside one session and session floods. The session id is taken from the framework session or a standard session cookie; pass your own resolver if you use a custom cookie. The hash is identical across all LoGuard SDKs.

@@ -8,6 +8,7 @@ use LoGuard\Sdk\Client;
 use LoGuard\Sdk\Http\CapturePolicy;
 use LoGuard\Sdk\Http\HttpEventFactory;
 use LoGuard\Sdk\Http\RequestContext;
+use LoGuard\Sdk\Http\SessionContext;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -42,8 +43,9 @@ final class LoGuardMiddleware implements MiddlewareInterface
                 $request->getHeaders(),
                 $request->getQueryParams(),
                 (string) $request->getBody(),
-                $request->getHeaderLine('Content-Type') ?: null
-            ), $this->policy);
+                $request->getHeaderLine('Content-Type') ?: null,
+                SessionContext::nativeSessionId($request->getCookieParams())
+            ), $this->policy, SessionContext::key($this->client->config()->apiKey));
 
             if ($event !== null) {
                 $this->client->eventAsync(
